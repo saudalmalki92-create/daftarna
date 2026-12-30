@@ -127,7 +127,7 @@
   </main>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { initializeFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
     const firebaseConfig = {
       apiKey: "AIzaSyAXHDmnUJWAP0UOl5MJ2_tJ14YP86ZVtDc",
       authDomain: "daftarna-f026d.firebaseapp.com",
@@ -141,7 +141,8 @@
     const MOODS = ["🤍", "😊", "🌿", "✨", "☕️", "🌧️", "💭", "❤️"];
     const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
     const WEEKDAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-    const roomRef = doc(getFirestore(initializeApp(firebaseConfig)), "daftarna", "shared_room");
+    const db = initializeFirestore(initializeApp(firebaseConfig), { experimentalForceLongPolling: true });
+const roomRef = doc(db, "daftarna", "shared_room");
     let entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
     const now = new Date();
     let viewYear = now.getFullYear(), viewMonth = now.getMonth(), selectedKey = toKey(now);
