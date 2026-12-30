@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>دفترنا</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #1f4e46; color: #fff; }
+    .box { max-width: 680px; margin: 32px auto; background: #fff; color: #1b2422; border-radius: 16px; padding: 24px; }
+    .pin-wrap { text-align: center; padding: 24px 0; }
+    input[type="password"], textarea { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #cbd5d2; padding: 12px; font-size: 16px; }
+    textarea { min-height: 200px; margin-top: 12px; resize: vertical; }
+    button { margin-top: 12px; background: #1f4e46; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font-size: 15px; cursor: pointer; }
+    .status { margin-top: 10px; font-size: 13px; color: #475569; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="lockScreen" class="pin-wrap">
+      <h2>دفترنا</h2>
+      <p>اكتب الرقم السري</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
+      <button id="unlockBtn" type="button">دخول</button>
+      <div id="pinMsg" class="status"></div>
+    </div>
+
+    <div id="appScreen" class="hidden">
+      <h2>دفترنا — الغرفة المشتركة</h2>
+      <textarea id="journalArea" placeholder="اكتب يومياتك هنا..."></textarea>
+      <button id="saveBtn" type="button">حفظ</button>
+      <div id="syncStatus" class="status">جاري الاتصال بـ Firestore...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAXHDmnUJWAP0UOl5MJ2_tJ14YP86ZVtDc",
+      authDomain: "daftarna-f026d.firebaseapp.com",
+      projectId: "daftarna-f026d",
+      storageBucket: "daftarna-f026d.firebasestorage.app",
+      messagingSenderId: "468481859352",
+      appId: "1:468481859352:web:7b36c156db0be4e00e886d",
+      measurementId: "G-PL5VB5MP8H"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const roomRef = doc(db, "daftarna", "shared_room");
+
+    const lockScreen = document.getElementById("lockScreen");
+    const appScreen = document.getElementById("appScreen");
+    const pinInput = document.getElementById("pinInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const pinMsg = document.getElementById("pinMsg");
+    const journalArea = document.getElementById("journalArea");
+    const saveBtn = document.getElementById("saveBtn");
+    const syncStatus = document.getElementById("syncStatus");
+
+    function startSync() {
+      onSnapshot(roomRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (document.activeElement !== journalArea) {
+            journalArea.value = data.content || "";
+          }
+          syncStatus.textContent = "متزامن مع daftarna/shared_room";
+        } else {
+          syncStatus.textContent = "جاهز لإنشاء أول تدوينة في daftarna/shared_room";
+        }
+      }, (err) => {
+        syncStatus.textContent = "تعذر الاتصال: " + err.message;
+      });
+    }
+
+    unlockBtn.addEventListener("click", () => {
+      if (pinInput.value.trim() === "1234") {
+        lockScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        startSync();
+      } else {
+        pinMsg.textContent = "الرقم السري غير صحيح";
+      }
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      syncStatus.textContent = "جاري الحفظ...";
+      try {
+        await setDoc(roomRef, { content: journalArea.value, updatedAt: Date.now() }, { merge: true });
+        syncStatus.textContent = "تم الحفظ ومزامنته";
+      } catch (err) {
+        syncStatus.textContent = "فشل الحفظ: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
