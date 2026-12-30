@@ -74,7 +74,8 @@
     .save-status { font-size: 13px; color: var(--muted); }
     .hidden { display: none !important; }
   </style>
-</head><body>
+</head>
+<body>
   <section id="lockScreen" class="lock-screen">
     <div class="lock-card">
       <h1 class="brand-title">دفترنا</h1>
@@ -136,7 +137,7 @@
       appId: "1:468481859352:web:7b36c156db0be4e00e886d",
       measurementId: "G-PL5VB5MP8H"
     };
-    const PIN = "1245", LOCAL_KEY = "daftarna_entries_v1";
+    const PIN = "1245", LOCAL_KEY = "daftarna_entries_v2";
     const MOODS = ["🤍", "😊", "🌿", "✨", "☕️", "🌧️", "💭", "❤️"];
     const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
     const WEEKDAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
@@ -144,7 +145,7 @@
     let entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
     const now = new Date();
     let viewYear = now.getFullYear(), viewMonth = now.getMonth(), selectedKey = toKey(now);
-    let currentAuthor = "p1", currentMood = "🤍", unsubscribe = null;
+    let currentAuthor = "p1", currentMood = "🤍", unsubscribe = null, isSaving = false;
     function toKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
     function formatArabicDate(key) {
       const [y, m, day] = key.split("-").map(Number);
@@ -195,8 +196,10 @@
       if (unsubscribe) unsubscribe();
       unsubscribe = onSnapshot(roomRef, (snap) => {
         if (snap.exists() && snap.data()?.entries) {
-          entries = snap.data().entries; localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
-          renderCalendar(); if (document.activeElement !== entryText) renderAuthorTabs();
+          entries = snap.data().entries;
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+          renderCalendar();
+          if (document.activeElement !== entryText) renderAuthorTabs();
         }
         syncDot.classList.remove("warn"); syncShort.textContent = "متزامن";
         syncBanner.classList.remove("warn"); syncBanner.textContent = "متصل بـ Firestore (daftarna/shared_room) — المزامنة الفورية مفعّلة.";
@@ -227,11 +230,28 @@
     authorP1.onclick = () => { currentAuthor = "p1"; renderCalendar(); renderAuthorTabs(); };
     authorP2.onclick = () => { currentAuthor = "p2"; renderCalendar(); renderAuthorTabs(); };
     saveBtn.onclick = async () => {
+      if (isSaving) return;
+      isSaving = true;
+      saveBtn.disabled = true;
       entries[selectedKey] = entries[selectedKey] || {};
       entries[selectedKey][currentAuthor] = { text: entryText.value, mood: currentMood, updatedAt: Date.now() };
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(entries)); renderCalendar(); saveStatus.textContent = "جاري الحفظ...";
-      try { await setDoc(roomRef, { entries, updatedAt: Date.now() }, { merge: true }); saveStatus.textContent = "تم الحفظ ومزامنته"; }
-      catch (err) { saveStatus.textContent = "حُفظ محلياً (خطأ: " + err.message + ")"; }
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+      renderCalendar();
+      saveStatus.textContent = "جاري الحفظ...";
+
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("انتهت مهلة الاتصال")), 10000));
+      try {
+        await Promise.race([
+          setDoc(roomRef, { entries, updatedAt: Date.now() }, { merge: true }),
+          timeout
+        ]);
+        saveStatus.textContent = "تم الحفظ ومزامنته";
+      } catch (err) {
+        saveStatus.textContent = "حُفظ محلياً (" + err.message + ")";
+      } finally {
+        isSaving = false;
+        saveBtn.disabled = false;
+      }
     };
   </script>
 </body>
