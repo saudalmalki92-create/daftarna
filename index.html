@@ -2,41 +2,131 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دفترنا" />
+  <meta name="theme-color" content="#1d4b43" />
   <title>دفترنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231d4b43'/%3E%3Crect x='24' y='26' width='132' height='128' rx='12' fill='%23f7f6f2'/%3E%3Ctext x='90' y='96' text-anchor='middle' font-family='serif' font-size='44' fill='%231d4b43'%3E%D8%AF%D9%81%D8%AA%D8%B1%D9%86%D8%A7%3C/text%3E%3Crect x='48' y='124' width='22' height='4' rx='2' fill='%23c44536'/%3E%3Crect x='76' y='124' width='20' height='4' rx='2' fill='%23cbd5d2'/%3E%3Crect x='102' y='124' width='20' height='4' rx='2' fill='%23cbd5d2'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231d4b43'/%3E%3Crect x='24' y='26' width='132' height='128' rx='12' fill='%23f7f6f2'/%3E%3Ctext x='90' y='96' text-anchor='middle' font-family='serif' font-size='44' fill='%231d4b43'%3E%D8%AF%D9%81%D8%AA%D8%B1%D9%86%D8%A7%3C/text%3E%3Crect x='48' y='124' width='22' height='4' rx='2' fill='%23c44536'/%3E%3Crect x='76' y='124' width='20' height='4' rx='2' fill='%23cbd5d2'/%3E%3Crect x='102' y='124' width='20' height='4' rx='2' fill='%23cbd5d2'/%3E%3C/svg%3E" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #1f4e46; color: #fff; }
-    .box { max-width: 680px; margin: 32px auto; background: #fff; color: #1b2422; border-radius: 16px; padding: 24px; }
-    .pin-wrap { text-align: center; padding: 24px 0; }
-    input[type="password"], textarea { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #cbd5d2; padding: 12px; font-size: 16px; }
-    textarea { min-height: 200px; margin-top: 12px; resize: vertical; }
-    button { margin-top: 12px; background: #1f4e46; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font-size: 15px; cursor: pointer; }
-    .status { margin-top: 10px; font-size: 13px; color: #475569; }
-    .hidden { display: none; }
+    :root {
+      --bg-green: #1d4b43; --paper: #f7f6f2; --card: #ffffff;
+      --ink: #1a2421; --muted: #66736e; --line: #e4e7e5;
+      --p1: #1d4b43; --p2: #9ba8a3; --accent-red: #c44536;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; background: var(--paper); color: var(--ink); min-height: 100dvh; }
+    .lock-screen { min-height: 100dvh; background: var(--bg-green); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .lock-card { width: 100%; max-width: 360px; background: var(--paper); border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+    .brand-title { font-family: 'Aref Ruqaa', serif; font-size: 42px; color: var(--bg-green); margin: 0; line-height: 1.2; }
+    .lock-sub { color: var(--muted); font-size: 14px; margin: 6px 0 22px; }
+    .pin-bars { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+    .pin-bar { width: 42px; height: 4px; border-radius: 99px; background: #cbd5d2; transition: 0.2s; }
+    .pin-bar.filled { background: var(--accent-red); }
+    .pin-input { width: 180px; text-align: center; letter-spacing: 10px; font-size: 24px; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5d2; background: #fff; color: var(--ink); }
+    .btn-primary { margin-top: 14px; width: 100%; background: var(--bg-green); color: #fff; border: 0; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .err-msg { color: var(--accent-red); font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-title { display: flex; align-items: center; gap: 8px; }
+    .topbar-title .brand-title { font-size: 28px; }
+    .sync-pill { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+    .dot.warn { background: #d97706; }
+    .lock-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px 18px 48px; }
+    .sync-banner { background: #eef6f3; color: var(--bg-green); border: 1px solid #cce3da; border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+    .sync-banner.warn { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .month-label { font-family: 'Aref Ruqaa', serif; font-size: 30px; color: var(--ink); }
+    .cal-controls { display: flex; align-items: center; gap: 8px; }
+    .icon-btn, .today-btn { height: 36px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+    .icon-btn { width: 36px; font-size: 16px; }
+    .today-btn { padding: 0 12px; font-size: 13px; font-weight: 600; }
+    .weekdays, .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+    .weekdays { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .days-grid { gap: 8px; }
+    .day-cell { background: #eceeed; border: 1.5px solid transparent; border-radius: 12px; min-height: 54px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 14px; font-weight: 600; position: relative; }
+    .day-cell.empty { background: transparent; cursor: default; }
+    .day-cell.selected { background: #fff; border-color: var(--ink); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .day-cell.is-today::after { content: ""; width: 16px; height: 3px; border-radius: 99px; background: var(--accent-red); margin-top: 1px; }
+    .day-mood { font-size: 13px; line-height: 1; }
+    .badges { display: flex; gap: 3px; position: absolute; top: 5px; left: 5px; }
+    .badge { width: 7px; height: 7px; border-radius: 2px; }
+    .badge.p1 { background: var(--p1); } .badge.p2 { background: var(--p2); }
+    .legend { display: flex; gap: 18px; justify-content: flex-end; font-size: 12px; color: var(--muted); margin: 12px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+    .entry-date { font-family: 'Aref Ruqaa', serif; font-size: 26px; margin: 0 0 12px; }
+    .section-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 8px; }
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .seg-btn { padding: 11px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { background: var(--bg-green); color: #fff; border-color: var(--bg-green); }
+    .mood-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mood-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 11px; font-size: 18px; cursor: pointer; }
+    .mood-btn.active { border-color: var(--bg-green); background: #e8f1ee; }
+    textarea { width: 100%; min-height: 150px; margin-top: 12px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 14px; font-family: inherit; font-size: 15px; resize: vertical; }
+    .save-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+    .save-status { font-size: 13px; color: var(--muted); }
+    .hidden { display: none !important; }
   </style>
-</head>
-<body>
-  <div class="box">
-    <div id="lockScreen" class="pin-wrap">
-      <h2>دفترنا</h2>
-      <p>اكتب الرقم السري</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
-      <button id="unlockBtn" type="button">دخول</button>
-      <div id="pinMsg" class="status"></div>
+</head><body>
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <h1 class="brand-title">دفترنا</h1>
+      <p class="lock-sub">اكتب الرقم السري للوصول إلى اليوميات</p>
+      <div class="pin-bars" aria-hidden="true">
+        <span class="pin-bar" id="b0"></span><span class="pin-bar" id="b1"></span>
+        <span class="pin-bar" id="b2"></span><span class="pin-bar" id="b3"></span>
+      </div>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
+      <button id="unlockBtn" class="btn-primary" type="button">فتح الدفتر</button>
+      <div id="errMsg" class="err-msg"></div>
     </div>
-
-    <div id="appScreen" class="hidden">
-      <h2>دفترنا — الغرفة المشتركة</h2>
-      <textarea id="journalArea" placeholder="اكتب يومياتك هنا..."></textarea>
-      <button id="saveBtn" type="button">حفظ</button>
-      <div id="syncStatus" class="status">جاري الاتصال بـ Firestore...</div>
+  </section>
+  <main id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="brand-title">دفترنا</span>
+        <span class="sync-pill"><span id="syncDot" class="dot warn"></span><span id="syncShort">اتصال...</span></span>
+      </div>
+      <button id="lockBtn" class="lock-btn" type="button">قفل الدفتر</button>
+    </header>
+    <div class="container">
+      <div id="syncBanner" class="sync-banner">جاري الاتصال بـ Firebase Firestore (daftarna/shared_room)...</div>
+      <div class="cal-head">
+        <div id="monthLabel" class="month-label"></div>
+        <div class="cal-controls">
+          <button id="prevMonth" class="icon-btn" type="button">&lt;</button>
+          <button id="nextMonth" class="icon-btn" type="button">&gt;</button>
+          <button id="todayBtn" class="today-btn" type="button">اليوم</button>
+        </div>
+      </div>
+      <div class="weekdays"><div>الأحد</div><div>الاثنين</div><div>الثلاثاء</div><div>الأربعاء</div><div>الخميس</div><div>الجمعة</div><div>السبت</div></div>
+      <div id="daysGrid" class="days-grid"></div>
+      <div class="legend"><span><i style="background:var(--p1)"></i> الطرف الأول</span><span><i style="background:var(--p2)"></i> الطرف الثاني</span></div>
+      <h2 id="entryDateTitle" class="entry-date"></h2>
+      <div class="section-label">الكاتب</div>
+      <div class="seg-group">
+        <button id="authorP1" class="seg-btn active" type="button">الطرف الأول</button>
+        <button id="authorP2" class="seg-btn" type="button">الطرف الثاني</button>
+      </div>
+      <div class="section-label">المزاج</div>
+      <div id="moodRow" class="mood-row"></div>
+      <textarea id="entryText" placeholder="اكتب تدوينة هذا اليوم..."></textarea>
+      <div class="save-row">
+        <span id="saveStatus" class="save-status">جاهز</span>
+        <button id="saveBtn" class="btn-primary" style="width:auto;margin-top:0;padding:10px 22px;" type="button">حفظ التدوينة</button>
+      </div>
     </div>
-  </div>
-
+  </main>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
     const firebaseConfig = {
       apiKey: "AIzaSyAXHDmnUJWAP0UOl5MJ2_tJ14YP86ZVtDc",
       authDomain: "daftarna-f026d.firebaseapp.com",
@@ -46,55 +136,103 @@
       appId: "1:468481859352:web:7b36c156db0be4e00e886d",
       measurementId: "G-PL5VB5MP8H"
     };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const roomRef = doc(db, "daftarna", "shared_room");
-
-    const lockScreen = document.getElementById("lockScreen");
-    const appScreen = document.getElementById("appScreen");
-    const pinInput = document.getElementById("pinInput");
-    const unlockBtn = document.getElementById("unlockBtn");
-    const pinMsg = document.getElementById("pinMsg");
-    const journalArea = document.getElementById("journalArea");
-    const saveBtn = document.getElementById("saveBtn");
-    const syncStatus = document.getElementById("syncStatus");
-
-    function startSync() {
-      onSnapshot(roomRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (document.activeElement !== journalArea) {
-            journalArea.value = data.content || "";
-          }
-          syncStatus.textContent = "متزامن مع daftarna/shared_room";
-        } else {
-          syncStatus.textContent = "جاهز لإنشاء أول تدوينة في daftarna/shared_room";
-        }
-      }, (err) => {
-        syncStatus.textContent = "تعذر الاتصال: " + err.message;
+    const PIN = "1234", LOCAL_KEY = "daftarna_entries_v1";
+    const MOODS = ["🤍", "😊", "🌿", "✨", "☕️", "🌧️", "💭", "❤️"];
+    const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const WEEKDAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    const roomRef = doc(getFirestore(initializeApp(firebaseConfig)), "daftarna", "shared_room");
+    let entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
+    const now = new Date();
+    let viewYear = now.getFullYear(), viewMonth = now.getMonth(), selectedKey = toKey(now);
+    let currentAuthor = "p1", currentMood = "🤍", unsubscribe = null;
+    function toKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+    function formatArabicDate(key) {
+      const [y, m, day] = key.split("-").map(Number);
+      return `${WEEKDAYS_AR[new Date(y, m-1, day).getDay()]}، ${day} ${MONTHS_AR[m-1]}، ${y}`;
+    }
+    const lockScreen = document.getElementById("lockScreen"), appScreen = document.getElementById("appScreen");
+    const pinInput = document.getElementById("pinInput"), errMsg = document.getElementById("errMsg");
+    const syncBanner = document.getElementById("syncBanner"), syncDot = document.getElementById("syncDot"), syncShort = document.getElementById("syncShort");
+    const monthLabel = document.getElementById("monthLabel"), daysGrid = document.getElementById("daysGrid");
+    const entryDateTitle = document.getElementById("entryDateTitle"), entryText = document.getElementById("entryText");
+    const saveBtn = document.getElementById("saveBtn"), saveStatus = document.getElementById("saveStatus");
+    const authorP1 = document.getElementById("authorP1"), authorP2 = document.getElementById("authorP2"), moodRow = document.getElementById("moodRow");
+    function updateBars() { const len = pinInput.value.length; for (let i=0;i<4;i++) document.getElementById("b"+i).classList.toggle("filled", i<len); }
+    function renderMoods() {
+      moodRow.innerHTML = "";
+      MOODS.forEach((m) => {
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "mood-btn" + (m === currentMood ? " active" : "");
+        btn.textContent = m; btn.onclick = () => { currentMood = m; renderMoods(); };
+        moodRow.appendChild(btn);
       });
     }
-
-    unlockBtn.addEventListener("click", () => {
-      if (pinInput.value.trim() === "1234") {
-        lockScreen.classList.add("hidden");
-        appScreen.classList.remove("hidden");
-        startSync();
-      } else {
-        pinMsg.textContent = "الرقم السري غير صحيح";
+    function renderAuthorTabs() {
+      authorP1.classList.toggle("active", currentAuthor === "p1"); authorP2.classList.toggle("active", currentAuthor === "p2");
+      const dayData = entries[selectedKey]?.[currentAuthor];
+      currentMood = dayData?.mood || "🤍"; entryText.value = dayData?.text || ""; renderMoods();
+    }
+    function renderCalendar() {
+      monthLabel.textContent = `${MONTHS_AR[viewMonth]} ${viewYear}`; daysGrid.innerHTML = "";
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay(), daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate(), todayKey = toKey(new Date());
+      for (let i=0;i<firstDay;i++) { const e = document.createElement("div"); e.className = "day-cell empty"; daysGrid.appendChild(e); }
+      for (let day=1;day<=daysInMonth;day++) {
+        const key = `${viewYear}-${String(viewMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const cell = document.createElement("button"); cell.type = "button";
+        cell.className = "day-cell" + (key===selectedKey?" selected":"") + (key===todayKey?" is-today":"");
+        const dEntry = entries[key] || {}, badges = document.createElement("div"); badges.className = "badges";
+        if (dEntry.p1?.text) { const b = document.createElement("span"); b.className = "badge p1"; badges.appendChild(b); }
+        if (dEntry.p2?.text) { const b = document.createElement("span"); b.className = "badge p2"; badges.appendChild(b); }
+        cell.appendChild(badges);
+        const num = document.createElement("span"); num.textContent = day; cell.appendChild(num);
+        const moodVal = dEntry[currentAuthor]?.mood || dEntry.p1?.mood || dEntry.p2?.mood;
+        if (moodVal && (dEntry.p1?.text || dEntry.p2?.text)) { const m = document.createElement("span"); m.className = "day-mood"; m.textContent = moodVal; cell.appendChild(m); }
+        cell.onclick = () => { selectedKey = key; entryDateTitle.textContent = formatArabicDate(selectedKey); renderCalendar(); renderAuthorTabs(); };
+        daysGrid.appendChild(cell);
       }
+    }
+    function startFirestoreSync() {
+      if (unsubscribe) unsubscribe();
+      unsubscribe = onSnapshot(roomRef, (snap) => {
+        if (snap.exists() && snap.data()?.entries) {
+          entries = snap.data().entries; localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+          renderCalendar(); if (document.activeElement !== entryText) renderAuthorTabs();
+        }
+        syncDot.classList.remove("warn"); syncShort.textContent = "متزامن";
+        syncBanner.classList.remove("warn"); syncBanner.textContent = "متصل بـ Firestore (daftarna/shared_room) — المزامنة الفورية مفعّلة.";
+      }, (err) => {
+        syncDot.classList.add("warn"); syncShort.textContent = "محلي";
+        syncBanner.classList.add("warn"); syncBanner.textContent = "تعذر الاتصال بـ Firestore: " + err.message;
+      });
+    }
+    function unlock() {
+      if (pinInput.value.trim() === PIN) {
+        errMsg.textContent = ""; lockScreen.classList.add("hidden"); appScreen.classList.remove("hidden");
+        entryDateTitle.textContent = formatArabicDate(selectedKey); renderCalendar(); renderAuthorTabs(); startFirestoreSync();
+      } else errMsg.textContent = "الرقم السري غير صحيح";
+    }
+    pinInput.addEventListener("input", updateBars);
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      if (unsubscribe) unsubscribe(); pinInput.value = ""; updateBars();
+      appScreen.classList.add("hidden"); lockScreen.classList.remove("hidden");
     });
-
-    saveBtn.addEventListener("click", async () => {
-      syncStatus.textContent = "جاري الحفظ...";
-      try {
-        await setDoc(roomRef, { content: journalArea.value, updatedAt: Date.now() }, { merge: true });
-        syncStatus.textContent = "تم الحفظ ومزامنته";
-      } catch (err) {
-        syncStatus.textContent = "فشل الحفظ: " + err.message;
-      }
-    });
+    document.getElementById("prevMonth").onclick = () => { viewMonth--; if (viewMonth<0){viewMonth=11;viewYear--;} renderCalendar(); };
+    document.getElementById("nextMonth").onclick = () => { viewMonth++; if (viewMonth>11){viewMonth=0;viewYear++;} renderCalendar(); };
+    document.getElementById("todayBtn").onclick = () => {
+      const t = new Date(); viewYear = t.getFullYear(); viewMonth = t.getMonth(); selectedKey = toKey(t);
+      entryDateTitle.textContent = formatArabicDate(selectedKey); renderCalendar(); renderAuthorTabs();
+    };
+    authorP1.onclick = () => { currentAuthor = "p1"; renderCalendar(); renderAuthorTabs(); };
+    authorP2.onclick = () => { currentAuthor = "p2"; renderCalendar(); renderAuthorTabs(); };
+    saveBtn.onclick = async () => {
+      entries[selectedKey] = entries[selectedKey] || {};
+      entries[selectedKey][currentAuthor] = { text: entryText.value, mood: currentMood, updatedAt: Date.now() };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(entries)); renderCalendar(); saveStatus.textContent = "جاري الحفظ...";
+      try { await setDoc(roomRef, { entries, updatedAt: Date.now() }, { merge: true }); saveStatus.textContent = "تم الحفظ ومزامنته"; }
+      catch (err) { saveStatus.textContent = "حُفظ محلياً (خطأ: " + err.message + ")"; }
+    };
   </script>
 </body>
 </html>
